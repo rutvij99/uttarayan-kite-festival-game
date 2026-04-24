@@ -121,6 +121,10 @@ export default function App() {
   const [phantomDiscard, setPhantomDiscard] = useState([]);
   const [phantomAction, setPhantomAction] = useState(null);
 
+  // Added Hot-Seat Multiplayer State
+  const [activeHumanId, setActiveHumanId] = useState(null);
+  const [showPassScreen, setShowPassScreen] = useState(false);
+
   // --- Initialization ---
   const startGame = () => {
     const totalPlayers = playerCount;
@@ -160,6 +164,10 @@ export default function App() {
     setRoundWinner(null);
     setPhantomAction(null);
     
+    const humans = newPlayers.filter(p => !p.isBot);
+    setActiveHumanId(humans[0].id);
+    setShowPassScreen(false);
+
     setGameState('PLAYING');
     setPhase('STAKES');
     setFinalRoundsLeft(null);
@@ -177,6 +185,14 @@ export default function App() {
       ...prev,
       [playerId]: { type: actionType, card: cardNum, manja: useManja }
     }));
+
+    // Transition to the next human player if playing hot-seat
+    const humans = players.filter(p => !p.isBot);
+    const currentIndex = humans.findIndex(p => p.id === playerId);
+    if (currentIndex < humans.length - 1) {
+      setShowPassScreen(true);
+      setActiveHumanId(humans[currentIndex + 1].id);
+    }
   };
 
   useEffect(() => {
@@ -213,6 +229,8 @@ export default function App() {
       }
       
       setPhase('REVEAL');
+      setShowPassScreen(false);
+      setActiveHumanId(humans[0].id); // Reset view to Player 1 for the reveal
     }
   }, [actions, phase, players, gameState, phantomDeck, phantomDiscard]);
 
@@ -396,6 +414,10 @@ export default function App() {
     setRoundWinner(null);
     setPhantomAction(null);
 
+    const humans = players.filter(p => !p.isBot);
+    setActiveHumanId(humans[0].id);
+    setShowPassScreen(false);
+
     setRound(round + 1);
     setPhase('STAKES');
   };
@@ -525,7 +547,7 @@ export default function App() {
 
   // --- GAME ARENA (TABLETOP VIEW) ---
   const humanPlayers = players.filter(p => !p.isBot);
-  const activeHuman = humanPlayers[0]; 
+  const activeHuman = players.find(p => p.id === activeHumanId) || humanPlayers[0]; 
 
   return (
     <div className="h-screen w-full overflow-hidden flex flex-col font-sans relative" style={{ backgroundImage: 'radial-gradient(ellipse at center, #b45309, #92400e, #451a03)' }}>
@@ -582,18 +604,27 @@ export default function App() {
                 </div>
                 
                 {/* Tokens Area */}
-                <div className="flex flex-col items-end gap-1">
-                   <div className="flex items-center gap-1">
-                     <span className="text-xs font-bold text-stone-600">{p.manja}</span>
-                     <Token color="#f97316" size={4} />
+                <div className="flex flex-col items-end gap-1.5">
+                   <div className="flex items-center justify-end gap-2 w-full">
+                     <span className="text-[9px] font-bold text-stone-500 uppercase tracking-widest">Manja</span>
+                     <div className="flex items-center gap-1 w-8 justify-end">
+                       <span className="text-xs font-bold text-stone-700">{p.manja}</span>
+                       <Token color="#f97316" size={4} />
+                     </div>
                    </div>
-                   <div className="flex items-center gap-1">
-                     <span className="text-xs font-bold text-stone-600">{p.kpc}</span>
-                     <Token color="#ef4444" icon={Diamond} size={4} />
+                   <div className="flex items-center justify-end gap-2 w-full">
+                     <span className="text-[9px] font-bold text-stone-500 uppercase tracking-widest">Kai Po Che</span>
+                     <div className="flex items-center gap-1 w-8 justify-end">
+                       <span className="text-xs font-bold text-stone-700">{p.kpc}</span>
+                       <Token color="#ef4444" icon={Diamond} size={4} />
+                     </div>
                    </div>
-                   <div className="flex items-center gap-1">
-                     <span className="text-xs font-bold text-stone-600">{p.skyRewards.reduce((a,b)=>a+b,0)}</span>
-                     <Token color="#eab308" icon={Star} size={4} />
+                   <div className="flex items-center justify-end gap-2 w-full">
+                     <span className="text-[9px] font-bold text-stone-500 uppercase tracking-widest">Sky Pts</span>
+                     <div className="flex items-center gap-1 w-8 justify-end">
+                       <span className="text-xs font-bold text-stone-700">{p.skyRewards.reduce((a,b)=>a+b,0)}</span>
+                       <Token color="#eab308" icon={Star} size={4} />
+                     </div>
                    </div>
                 </div>
               </div>
@@ -653,10 +684,29 @@ export default function App() {
 
         {/* Center Column: Table Events / Clashes */}
         <div className="flex-1 relative flex justify-center items-center p-4">
+          
+          {/* Tabletop Sky Rewards Stack */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-8 items-end bg-stone-200/40 p-6 rounded-xl border border-stone-300/50 backdrop-blur-sm z-0 pointer-events-none">
+             <div className="flex flex-col items-center">
+                <span className="text-[10px] font-bold text-stone-600 uppercase mb-2 tracking-widest drop-shadow-sm">Current Reward</span>
+                {currentReward ? <RewardTile value={currentReward} size={14} /> : <div className="w-14 h-14 border-2 border-dashed border-stone-400 rounded-md"></div>}
+             </div>
+             <div className="flex flex-col items-center">
+                <span className="text-[10px] font-bold text-stone-600 uppercase mb-2 tracking-widest drop-shadow-sm">Upcoming Stack</span>
+                <div className="relative w-14 h-14">
+                   {skyRewards.length > 0 ? skyRewards.map((_, i) => (
+                      <div key={i} className="absolute w-14 h-14 bg-yellow-100 border-[2px] border-yellow-700/60 rounded-md shadow-[1px_1px_2px_rgba(0,0,0,0.3)]" style={{ top: -i * 1.5, left: i * 1.5 }}>
+                         <div className="absolute inset-0 flex items-center justify-center"><Star size={16} className="text-yellow-600/30"/></div>
+                      </div>
+                   )) : <div className="w-14 h-14 border-2 border-dashed border-stone-400 rounded-md flex items-center justify-center text-[10px] text-stone-500 font-bold uppercase">Empty</div>}
+                </div>
+             </div>
+          </div>
+
           {(phase === 'STAKES' || phase === 'REVEAL' || phase === 'RESOLVE') && (
-             <div className="absolute z-50 flex flex-col items-center">
+             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 flex flex-col items-center w-full max-w-md">
                 {phase === 'STAKES' && (
-                  <div className="bg-[#fdfbf7] p-6 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.7)] border-[4px] border-stone-300 text-center w-72 sm:w-80 transform rotate-[-1deg] transition-transform">
+                  <div className="bg-[#fdfbf7] p-6 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.7)] border-[4px] border-stone-300 text-center w-72 sm:w-80 transform rotate-[-1deg] transition-transform mx-auto">
                     <h2 className="font-black text-stone-500 uppercase tracking-widest text-sm mb-4 border-b-2 border-stone-200 pb-2">New Stake</h2>
                     <div className="flex justify-center mb-6">
                       <RewardTile value={currentReward} size={20} />
@@ -668,7 +718,7 @@ export default function App() {
                 )}
 
                 {(phase === 'REVEAL' || phase === 'RESOLVE') && (
-                  <div className="bg-[#fdfbf7] p-5 rounded-xl shadow-[0_15px_30px_rgba(0,0,0,0.6)] border-[4px] border-stone-300 w-80 sm:w-96 transform rotate-[1deg] max-h-[60vh] flex flex-col">
+                  <div className="bg-[#fdfbf7] p-5 rounded-xl shadow-[0_15px_30px_rgba(0,0,0,0.6)] border-[4px] border-stone-300 w-80 sm:w-96 transform rotate-[1deg] max-h-[60vh] flex flex-col mx-auto">
                     <h2 className="font-black text-stone-800 uppercase tracking-widest text-sm mb-3 border-b-2 border-stone-200 pb-2">The Clash</h2>
                     
                     {phase === 'REVEAL' ? (
@@ -732,9 +782,25 @@ export default function App() {
 
       {/* Bottom Area: Active Player's Mat & Hand */}
       {activeHuman && (
-        <div className="w-full bg-[#fdfbf7] border-t-[8px] border-amber-900 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] z-20 p-2 sm:p-4 shrink-0"
+        <div className="w-full bg-[#fdfbf7] border-t-[8px] border-amber-900 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] z-20 p-2 sm:p-4 shrink-0 relative"
              style={{ backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
           
+          {/* Player Tabs for Pass-and-Play */}
+          {humanPlayers.length > 1 && phase !== 'COMMIT' && (
+            <div className="absolute -top-9 left-8 flex gap-2">
+              {humanPlayers.map(p => (
+                <button 
+                  key={p.id}
+                  onClick={() => setActiveHumanId(p.id)}
+                  className={`px-4 py-2 rounded-t-lg font-black text-xs uppercase shadow-sm transition-colors ${activeHumanId === p.id ? 'bg-[#fdfbf7] text-stone-800 h-10' : 'bg-stone-400 text-stone-700 hover:bg-stone-300 h-8 mt-2'}`}
+                  style={{ borderTop: `4px solid ${COLORS[p.color]}` }}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="max-w-6xl mx-auto flex flex-row gap-4 items-center h-full">
             
             {/* Left side: Player Identity, Stats & Discard */}
@@ -749,14 +815,15 @@ export default function App() {
                    </div>
                 </div>
 
-                <div className="bg-stone-200 p-1.5 rounded-lg border-2 border-stone-300 shadow-sm flex items-center gap-3">
+                <div className="bg-stone-200 p-2 rounded-lg border-2 border-stone-300 shadow-sm flex items-center justify-around gap-4 shrink-0 px-4">
                    <div className="text-center">
-                     <div className="text-[9px] font-bold text-stone-400 uppercase">KPC</div>
-                     <div className="font-black text-sm text-red-600 flex justify-center items-center"><Diamond size={12}/>{activeHuman.kpc}</div>
+                     <div className="text-[9px] font-bold text-stone-500 uppercase tracking-widest mb-0.5">Kai Po Che</div>
+                     <div className="font-black text-sm text-red-600 flex justify-center items-center gap-1.5"><Diamond size={12}/>{activeHuman.kpc}</div>
                    </div>
+                   <div className="w-px h-8 bg-stone-300"></div>
                    <div className="text-center">
-                     <div className="text-[9px] font-bold text-stone-400 uppercase">Sky Pts</div>
-                     <div className="font-black text-sm text-yellow-600 flex justify-center items-center"><Star size={12}/>{activeHuman.skyRewards.reduce((a,b)=>a+b,0)}</div>
+                     <div className="text-[9px] font-bold text-stone-500 uppercase tracking-widest mb-0.5">Sky Pts</div>
+                     <div className="font-black text-sm text-yellow-600 flex justify-center items-center gap-1.5"><Star size={12}/>{activeHuman.skyRewards.reduce((a,b)=>a+b,0)}</div>
                    </div>
                 </div>
               </div>
@@ -789,7 +856,17 @@ export default function App() {
 
             {/* Middle: Hand Cards & Actions */}
             <div className="flex-1 flex flex-col justify-center relative border-l-2 border-stone-300 pl-4">
-                {phase === 'COMMIT' && !actions[activeHuman.id] ? (
+                {showPassScreen ? (
+                  <div className="flex flex-col items-center justify-center h-24 bg-stone-100/50 rounded-xl border border-dashed border-stone-300 gap-2">
+                     <span className="font-black text-lg text-stone-700">Pass device to {activeHuman.name}</span>
+                     <button 
+                       onClick={() => setShowPassScreen(false)}
+                       className="bg-amber-600 hover:bg-amber-500 text-white font-black py-2 px-6 rounded-lg shadow-[0_4px_0_rgb(180,83,9)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(180,83,9)] uppercase tracking-wide text-xs transition-transform"
+                     >
+                       I'm Ready
+                     </button>
+                  </div>
+                ) : phase === 'COMMIT' && !actions[activeHuman.id] ? (
                   <div className="flex items-center gap-2 justify-between">
                     
                     <div className="flex justify-center sm:gap-2 flex-wrap sm:flex-nowrap">
