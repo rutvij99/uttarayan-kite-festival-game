@@ -475,8 +475,8 @@ export default function App() {
     const winner = scoredPlayers[0];
 
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundImage: 'radial-gradient(ellipse at center, #92400e, #451a03)' }}>
-        <div className="bg-[#fdfbf7] p-8 rounded-xl shadow-2xl max-w-3xl w-full border-[6px] border-amber-900 text-stone-800">
+      <div className="h-screen overflow-hidden flex items-center justify-center p-4" style={{ backgroundImage: 'radial-gradient(ellipse at center, #92400e, #451a03)' }}>
+        <div className="bg-[#fdfbf7] p-8 rounded-xl shadow-2xl max-w-3xl w-full border-[6px] border-amber-900 text-stone-800 max-h-full overflow-y-auto">
           <div className="flex justify-center mb-4"><Trophy size={64} className="text-yellow-500 drop-shadow-md" /></div>
           <h1 className="text-4xl font-black text-center mb-2 text-amber-900 uppercase tracking-widest">Final Scores</h1>
           <h2 className="text-2xl text-center mb-8 font-bold text-stone-600">
@@ -528,12 +528,12 @@ export default function App() {
   const activeHuman = humanPlayers[0]; 
 
   return (
-    <div className="min-h-screen flex flex-col font-sans relative overflow-hidden" style={{ backgroundImage: 'radial-gradient(ellipse at center, #b45309, #92400e, #451a03)' }}>
+    <div className="h-screen w-full overflow-hidden flex flex-col font-sans relative" style={{ backgroundImage: 'radial-gradient(ellipse at center, #b45309, #92400e, #451a03)' }}>
       
-      {/* Table Top Context Info (Supply / Round) - Physical tokens on table */}
-      <div className="absolute top-4 left-4 flex gap-6 z-10">
+      {/* Table Top Context Info (Supply / Round) - Top Center */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-6 z-40 pointer-events-none">
         {/* Round Counter Deck */}
-        <div className="relative">
+        <div className="relative pointer-events-auto">
           <div className="absolute -bottom-1 -right-1 w-16 h-20 bg-stone-300 rounded border border-stone-400 rotate-6 shadow-md"></div>
           <div className="absolute -bottom-0.5 -right-0.5 w-16 h-20 bg-stone-200 rounded border border-stone-400 rotate-2 shadow-sm"></div>
           <div className="w-16 h-20 bg-[#fdfbf7] rounded border-2 border-stone-400 shadow-md relative flex flex-col items-center justify-center">
@@ -544,10 +544,9 @@ export default function App() {
         </div>
 
         {/* Manja Supply Area */}
-        <div className="bg-amber-900/40 p-3 rounded-xl border-2 border-amber-900/50 shadow-inner flex flex-col items-center justify-center">
+        <div className="bg-amber-900/60 backdrop-blur-sm p-3 rounded-xl border-2 border-amber-900/80 shadow-inner flex flex-col items-center justify-center pointer-events-auto">
            <span className="text-xs font-bold text-amber-200/70 uppercase mb-1 drop-shadow-md">Manja Supply</span>
            <div className="flex gap-1">
-             {/* Draw a few physical manja to represent supply */}
              {[...Array(Math.min(manjaSupply, 5))].map((_, i) => (
                 <div key={i} className={`transform ${i%2===0 ? 'rotate-12' : '-rotate-12'} -ml-2 first:ml-0`}>
                   <Token color="#f97316" icon={Disc} size={8} />
@@ -559,312 +558,308 @@ export default function App() {
         </div>
       </div>
 
-      {/* Top Edge: Opponent Player Boards */}
-      <div className="w-full flex justify-center gap-4 pt-4 px-4 z-10 shrink-0 flex-wrap">
-        {players.filter(p => p.id !== activeHuman?.id).map((p, index) => (
-          <div key={p.id} className="bg-stone-200 rounded-lg p-3 shadow-[0_8px_15px_rgba(0,0,0,0.5)] border-t-[6px] border-stone-400 border-x-2 border-b-2 relative w-56 transform transition-all" style={{ borderTopColor: COLORS[p.color] }}>
-            
-            <div className="flex justify-between items-start mb-2 border-b-2 border-stone-300 pb-1">
-              <span className="font-black drop-shadow-sm text-sm" style={{ color: COLORS[p.color] }}>{p.name}</span>
-              <div className="bg-stone-800 text-stone-200 text-[10px] px-2 py-0.5 rounded shadow-inner font-bold uppercase tracking-wider">Spc {p.position}</div>
-            </div>
-
-            <div className="flex justify-between mb-3">
-              {/* Hand representation */}
-              <div className="relative w-12 h-16">
-                 {[...Array(p.hand.length)].map((_, i) => (
-                   <div key={i} className="absolute top-0 left-0 w-8 h-12 bg-indigo-900 rounded border border-indigo-950 shadow-sm" style={{ transform: `translateX(${i * 4}px) rotate(${i * 5}deg)` }}></div>
-                 ))}
-                 <span className="absolute -bottom-4 text-[10px] font-bold text-stone-500 whitespace-nowrap">Hand: {p.hand.length}</span>
-              </div>
-              
-              {/* Tokens Area */}
-              <div className="flex flex-col items-end gap-1">
-                 <div className="flex items-center gap-1">
-                   <span className="text-xs font-bold text-stone-600">{p.manja}</span>
-                   <Token color="#f97316" size={4} />
-                 </div>
-                 <div className="flex items-center gap-1">
-                   <span className="text-xs font-bold text-stone-600">{p.kpc}</span>
-                   <Token color="#ef4444" icon={Diamond} size={4} />
-                 </div>
-                 <div className="flex items-center gap-1">
-                   <span className="text-xs font-bold text-stone-600">{p.skyRewards.reduce((a,b)=>a+b,0)}</span>
-                   <Token color="#eab308" icon={Star} size={4} />
-                 </div>
-              </div>
-            </div>
-
-            {/* Looted Kites */}
-            {p.fallenKites.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2 p-1 bg-stone-300 rounded shadow-inner min-h-[24px]">
-                {p.fallenKites.map((color, i) => (
-                  <div key={i} className="w-3 h-3 rounded-sm shadow-sm" style={{ backgroundColor: color }}></div>
-                ))}
-              </div>
-            )}
-
-            {/* Action State Marker */}
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2">
-               {phase === 'REVEAL' || phase === 'RESOLVE' ? (
-                 actions[p.id]?.type === 'REEL' ? (
-                    <div className="bg-blue-200 text-blue-900 text-xs font-bold px-3 py-1 rounded shadow-md border-2 border-blue-400 rotate-[-2deg]">REELED</div>
-                 ) : actions[p.id] ? (
-                    <div className="bg-white text-stone-900 text-xs font-black px-3 py-1 rounded shadow-md border-2 border-stone-400 rotate-[2deg] flex gap-1 items-center">
-                       {actions[p.id].card} {actions[p.id].manja && <Disc size={10} className="text-orange-500"/>}
-                    </div>
-                 ) : null
-               ) : (
-                 <div className={`text-[10px] font-bold px-2 py-0.5 rounded shadow border border-stone-400 ${actions[p.id] ? 'bg-green-200 text-green-900' : 'bg-stone-300 text-stone-500'}`}>
-                   {actions[p.id] ? 'READY' : 'THINKING'}
-                 </div>
-               )}
-            </div>
-          </div>
-        ))}
+      {/* Main Middle Row */}
+      <div className="flex-1 flex min-h-0 w-full relative z-10 pt-8">
         
-        {/* Phantom Deck */}
-        {players.length === 2 && (
-           <div className="bg-indigo-950/80 rounded-lg p-3 shadow-[0_8px_15px_rgba(0,0,0,0.6)] border-2 border-indigo-500 border-dashed relative w-48 text-indigo-100 transform rotate-1">
-              <div className="font-bold border-b border-indigo-800 pb-1 mb-2 text-sm">👻 Phantom Deck</div>
-              <div className="flex justify-between items-center h-16">
-                 <div className="text-center">
-                   <div className="w-8 h-12 bg-indigo-900 rounded border border-indigo-700 shadow-md mx-auto"></div>
-                   <div className="text-[10px] mt-1 text-indigo-300">Deck: {phantomDeck.length}</div>
-                 </div>
-                 <div className="text-center">
-                   <div className="w-8 h-12 bg-white/10 rounded border border-indigo-700/50 border-dashed mx-auto flex items-center justify-center text-xs">{phantomDiscard.length}</div>
-                   <div className="text-[10px] mt-1 text-indigo-300">Discard</div>
-                 </div>
-              </div>
-              {(phase === 'REVEAL' || phase === 'RESOLVE') && phantomAction && (
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white text-stone-900 text-xs font-black px-3 py-1 rounded shadow-md border-2 border-indigo-500">
-                  {phantomAction.card}
-                </div>
-              )}
-           </div>
-        )}
-      </div>
-
-      {/* Center Table Area (Main Board & Cards) */}
-      <div className="flex-1 flex justify-center items-center p-4 relative z-0">
-        
-        {/* Event Overlays (Physical Cards Dropping in) */}
-        {(phase === 'STAKES' || phase === 'REVEAL' || phase === 'RESOLVE') && (
-           <div className={`absolute z-30 transition-all duration-500 flex flex-col items-center ${phase === 'STAKES' ? 'top-1/2 -translate-y-1/2 scale-100' : 'top-10 scale-90'}`}>
+        {/* Left Column: Opponents & Phantom vertically stacked */}
+        <div className="w-64 p-4 flex flex-col items-center gap-4 overflow-y-auto no-scrollbar shrink-0 pb-10" style={{ scrollbarWidth: 'none' }}>
+          {players.filter(p => p.id !== activeHuman?.id).map((p) => (
+            <div key={p.id} className="bg-stone-200 rounded-lg p-3 shadow-[0_8px_15px_rgba(0,0,0,0.5)] border-t-[6px] border-stone-400 border-x-2 border-b-2 relative w-full shrink-0 transform transition-all" style={{ borderTopColor: COLORS[p.color] }}>
               
-              {phase === 'STAKES' && (
-                <div className="bg-[#fdfbf7] p-6 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.7)] border-[4px] border-stone-300 text-center w-80 transform rotate-[-1deg]">
-                  <h2 className="font-black text-stone-500 uppercase tracking-widest text-sm mb-4 border-b-2 border-stone-200 pb-2">New Stake</h2>
-                  <div className="flex justify-center mb-6">
-                    <RewardTile value={currentReward} size={20} />
-                  </div>
-                  <button onClick={() => setPhase('COMMIT')} className="w-full bg-amber-600 hover:bg-amber-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(180,83,9)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(180,83,9)] uppercase tracking-wide">
-                    Accept & Play
-                  </button>
-                </div>
-              )}
+              <div className="flex justify-between items-start mb-2 border-b-2 border-stone-300 pb-1">
+                <span className="font-black drop-shadow-sm text-sm" style={{ color: COLORS[p.color] }}>{p.name}</span>
+                <div className="bg-stone-800 text-stone-200 text-[10px] px-2 py-0.5 rounded shadow-inner font-bold uppercase tracking-wider">Spc {p.position}</div>
+              </div>
 
-              {(phase === 'REVEAL' || phase === 'RESOLVE') && (
-                <div className="bg-[#fdfbf7] p-5 rounded-xl shadow-[0_15px_30px_rgba(0,0,0,0.6)] border-[4px] border-stone-300 w-96 transform rotate-[1deg] max-h-[50vh] flex flex-col">
-                  <h2 className="font-black text-stone-800 uppercase tracking-widest text-sm mb-3 border-b-2 border-stone-200 pb-2">The Clash</h2>
-                  
-                  {phase === 'REVEAL' ? (
-                    <div className="text-center py-4">
-                      <p className="mb-6 font-medium text-stone-600">Strings have crossed. Resolve the tension!</p>
-                      <button onClick={resolveClash} className="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(153,27,27)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(153,27,27)] uppercase tracking-wide">
-                        Cut Kites!
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex-1 overflow-y-auto space-y-2 pr-2 mb-4 text-sm font-medium text-stone-700">
-                        {clashLogs.map((log, i) => (
-                          <div key={i} className="flex gap-2 items-start bg-stone-100 p-2 rounded border border-stone-200">
-                            <Origami className="text-amber-500 shrink-0" size={16} /> <span>{log}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <button onClick={nextRound} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(55,48,163)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(55,48,163)] uppercase tracking-wide">
-                        Next Round
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-           </div>
-        )}
-
-        {/* The Main Sky Track Board */}
-        <div className="bg-gradient-to-t from-sky-200 to-blue-500 rounded-2xl border-[12px] border-[#e5e5f7] shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative flex flex-col-reverse justify-between py-6 px-4"
-             style={{ height: '65vh', width: '160px', backgroundImage: 'linear-gradient(to top, #bae6fd, #3b82f6)' }}>
-            
-            {/* The Spaces */}
-            {[...Array(16)].map((_, i) => {
-               const isMilestone = i === 5 || i === 10;
-               const isSummit = i === 15;
-               return (
-                 <div key={i} className="w-full flex-1 border-t-2 border-white/30 relative flex items-center justify-center first:border-0">
-                   
-                   {/* Board Decals */}
-                   <span className="absolute left-1 text-[10px] font-black text-white/70">{i}</span>
-                   {isMilestone && <div className="absolute right-1 text-[10px] font-black text-orange-300 drop-shadow flex items-center"><Disc size={10} className="mr-0.5"/> Manja</div>}
-                   {isSummit && <div className="absolute right-1 text-[10px] font-black text-yellow-300 drop-shadow flex items-center uppercase"><Crown size={10} className="mr-0.5"/> Summit</div>}
-                   
-                   {/* Cloud graphics on board periodically */}
-                   {i % 4 === 2 && <div className="absolute w-12 h-4 bg-white/20 rounded-full blur-sm -rotate-3"></div>}
-
-                   {/* Player Tokens */}
-                   <div className="absolute flex flex-wrap justify-center items-center gap-1 w-[200%] z-20 pointer-events-none">
-                     {players.filter(p => p.position === i || (i === 15 && p.position > 15)).map(p => (
-                       <Token key={p.id} color={COLORS[p.color]} icon={Origami} size={6} />
-                     ))}
+              <div className="flex justify-between items-center mb-2">
+                {/* Compact Hand representation */}
+                <div className="flex flex-col items-center">
+                   <div className="relative w-8 h-10 bg-indigo-900 rounded border border-indigo-950 shadow-sm flex items-center justify-center">
+                      <Origami className="text-indigo-800/50 absolute" size={16} />
+                      <span className="text-white text-xs font-bold z-10">{p.hand.length}</span>
                    </div>
-                 </div>
-               )
-            })}
+                   <span className="text-[9px] font-bold text-stone-500 uppercase mt-1">Cards</span>
+                </div>
+                
+                {/* Tokens Area */}
+                <div className="flex flex-col items-end gap-1">
+                   <div className="flex items-center gap-1">
+                     <span className="text-xs font-bold text-stone-600">{p.manja}</span>
+                     <Token color="#f97316" size={4} />
+                   </div>
+                   <div className="flex items-center gap-1">
+                     <span className="text-xs font-bold text-stone-600">{p.kpc}</span>
+                     <Token color="#ef4444" icon={Diamond} size={4} />
+                   </div>
+                   <div className="flex items-center gap-1">
+                     <span className="text-xs font-bold text-stone-600">{p.skyRewards.reduce((a,b)=>a+b,0)}</span>
+                     <Token color="#eab308" icon={Star} size={4} />
+                   </div>
+                </div>
+              </div>
+
+              {/* Looted Kites */}
+              {p.fallenKites.length > 0 && (
+                <div className="flex flex-wrap gap-1 mb-2 p-1 bg-stone-300 rounded shadow-inner min-h-[24px]">
+                  {p.fallenKites.map((color, i) => (
+                    <div key={i} className="w-3 h-3 rounded-sm shadow-sm" style={{ backgroundColor: color }}></div>
+                  ))}
+                </div>
+              )}
+
+              {/* Action State Marker */}
+              <div className="flex justify-center mt-2 border-t border-stone-300 pt-2">
+                 {phase === 'REVEAL' || phase === 'RESOLVE' ? (
+                   actions[p.id]?.type === 'REEL' ? (
+                      <div className="bg-blue-200 text-blue-900 text-xs font-bold px-3 py-1 rounded shadow-md border-2 border-blue-400">REELED</div>
+                   ) : actions[p.id] ? (
+                      <div className="bg-white text-stone-900 text-xs font-black px-3 py-1 rounded shadow-md border-2 border-stone-400 flex gap-1 items-center">
+                         {actions[p.id].card} {actions[p.id].manja && <Disc size={10} className="text-orange-500"/>}
+                      </div>
+                   ) : null
+                 ) : (
+                   <div className={`text-[10px] font-bold px-2 py-0.5 rounded shadow border border-stone-400 ${actions[p.id] ? 'bg-green-200 text-green-900' : 'bg-stone-300 text-stone-500'}`}>
+                     {actions[p.id] ? 'READY' : 'THINKING'}
+                   </div>
+                 )}
+              </div>
+            </div>
+          ))}
+          
+          {/* Phantom Deck */}
+          {players.length === 2 && (
+             <div className="bg-indigo-950/80 rounded-lg p-3 shadow-[0_8px_15px_rgba(0,0,0,0.6)] border-2 border-indigo-500 border-dashed relative w-full text-indigo-100 shrink-0 mt-2">
+                <div className="font-bold border-b border-indigo-800 pb-1 mb-2 text-sm text-center">👻 Phantom</div>
+                <div className="flex justify-between items-center h-16">
+                   <div className="text-center">
+                     <div className="w-8 h-12 bg-indigo-900 rounded border border-indigo-700 shadow-md mx-auto flex items-center justify-center text-xs font-bold">{phantomDeck.length}</div>
+                     <div className="text-[9px] mt-1 text-indigo-300 uppercase">Deck</div>
+                   </div>
+                   <div className="text-center">
+                     <div className="w-8 h-12 bg-white/10 rounded border border-indigo-700/50 border-dashed mx-auto flex items-center justify-center text-xs font-bold">{phantomDiscard.length}</div>
+                     <div className="text-[9px] mt-1 text-indigo-300 uppercase">Discard</div>
+                   </div>
+                </div>
+                {(phase === 'REVEAL' || phase === 'RESOLVE') && phantomAction && (
+                  <div className="mt-2 flex justify-center">
+                    <div className="bg-white text-stone-900 text-xs font-black px-3 py-1 rounded shadow-md border-2 border-indigo-500">
+                      Played {phantomAction.card}
+                    </div>
+                  </div>
+                )}
+             </div>
+          )}
         </div>
 
+        {/* Center Column: Table Events / Clashes */}
+        <div className="flex-1 relative flex justify-center items-center p-4">
+          {(phase === 'STAKES' || phase === 'REVEAL' || phase === 'RESOLVE') && (
+             <div className="absolute z-50 flex flex-col items-center">
+                {phase === 'STAKES' && (
+                  <div className="bg-[#fdfbf7] p-6 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.7)] border-[4px] border-stone-300 text-center w-72 sm:w-80 transform rotate-[-1deg] transition-transform">
+                    <h2 className="font-black text-stone-500 uppercase tracking-widest text-sm mb-4 border-b-2 border-stone-200 pb-2">New Stake</h2>
+                    <div className="flex justify-center mb-6">
+                      <RewardTile value={currentReward} size={20} />
+                    </div>
+                    <button onClick={() => setPhase('COMMIT')} className="w-full bg-amber-600 hover:bg-amber-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(180,83,9)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(180,83,9)] uppercase tracking-wide">
+                      Accept & Play
+                    </button>
+                  </div>
+                )}
+
+                {(phase === 'REVEAL' || phase === 'RESOLVE') && (
+                  <div className="bg-[#fdfbf7] p-5 rounded-xl shadow-[0_15px_30px_rgba(0,0,0,0.6)] border-[4px] border-stone-300 w-80 sm:w-96 transform rotate-[1deg] max-h-[60vh] flex flex-col">
+                    <h2 className="font-black text-stone-800 uppercase tracking-widest text-sm mb-3 border-b-2 border-stone-200 pb-2">The Clash</h2>
+                    
+                    {phase === 'REVEAL' ? (
+                      <div className="text-center py-4">
+                        <p className="mb-6 font-medium text-stone-600">Strings have crossed. Resolve the tension!</p>
+                        <button onClick={resolveClash} className="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(153,27,27)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(153,27,27)] uppercase tracking-wide">
+                          Cut Kites!
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex-1 overflow-y-auto space-y-2 pr-2 mb-4 text-sm font-medium text-stone-700 min-h-[100px]">
+                          {clashLogs.map((log, i) => (
+                            <div key={i} className="flex gap-2 items-start bg-stone-100 p-2 rounded border border-stone-200">
+                              <Origami className="text-amber-500 shrink-0" size={16} /> <span>{log}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <button onClick={nextRound} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-3 rounded shadow-[0_4px_0_rgb(55,48,163)] hover:translate-y-0.5 hover:shadow-[0_2px_0_rgb(55,48,163)] uppercase tracking-wide shrink-0">
+                          Next Round
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+             </div>
+          )}
+        </div>
+
+        {/* Right Column: Sky Board */}
+        <div className="w-48 sm:w-56 p-4 flex justify-center items-center shrink-0">
+          <div className="bg-gradient-to-t from-sky-200 to-blue-500 rounded-2xl border-[12px] border-[#e5e5f7] shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative flex flex-col-reverse justify-between py-4 px-2 sm:px-4 w-full h-full max-h-[80vh]"
+               style={{ backgroundImage: 'linear-gradient(to top, #bae6fd, #3b82f6)' }}>
+              
+              {/* The Spaces */}
+              {[...Array(16)].map((_, i) => {
+                 const isMilestone = i === 5 || i === 10;
+                 const isSummit = i === 15;
+                 return (
+                   <div key={i} className="w-full flex-1 border-t-2 border-white/30 relative flex items-center justify-center first:border-0 min-h-[1.5rem]">
+                     
+                     <span className="absolute left-0 sm:left-1 text-[10px] font-black text-white/70">{i}</span>
+                     {isMilestone && <div className="absolute right-0 sm:right-1 text-[8px] sm:text-[10px] font-black text-orange-300 drop-shadow flex items-center"><Disc size={8} className="mr-0.5"/> Manja</div>}
+                     {isSummit && <div className="absolute right-0 sm:right-1 text-[8px] sm:text-[10px] font-black text-yellow-300 drop-shadow flex items-center uppercase"><Crown size={8} className="mr-0.5"/> Summit</div>}
+                     
+                     {/* Cloud graphics */}
+                     {i % 4 === 2 && <div className="absolute w-8 sm:w-12 h-3 bg-white/20 rounded-full blur-sm -rotate-3 pointer-events-none"></div>}
+
+                     {/* Player Tokens */}
+                     <div className="absolute flex flex-wrap justify-center items-center gap-0.5 sm:gap-1 w-[150%] z-20 pointer-events-none">
+                       {players.filter(p => p.position === i || (i === 15 && p.position > 15)).map(p => (
+                         <Token key={p.id} color={COLORS[p.color]} icon={Origami} size={5} />
+                       ))}
+                     </div>
+                   </div>
+                 )
+              })}
+          </div>
+        </div>
       </div>
 
       {/* Bottom Area: Active Player's Mat & Hand */}
       {activeHuman && (
-        <div className="w-full bg-[#fdfbf7] border-t-[8px] border-amber-900 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] z-20 p-4 pb-6 relative shrink-0"
+        <div className="w-full bg-[#fdfbf7] border-t-[8px] border-amber-900 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] z-20 p-2 sm:p-4 shrink-0"
              style={{ backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
           
-          <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-6">
+          <div className="max-w-6xl mx-auto flex flex-row gap-4 items-center h-full">
             
-            {/* Left side: Player Identity & Loot */}
-            <div className="md:w-1/4 flex flex-col gap-3">
-              <div className="bg-stone-200 p-3 rounded-lg border-2 border-stone-300 shadow-sm flex items-center gap-3">
-                 <Token color={COLORS[activeHuman.color]} icon={Origami} size={10} />
-                 <div>
-                   <div className="font-black text-stone-800 text-lg">{activeHuman.name}</div>
-                   <div className="text-xs font-bold text-stone-500 uppercase">Space {activeHuman.position}</div>
-                 </div>
+            {/* Left side: Player Identity, Stats & Discard */}
+            <div className="w-1/3 flex flex-col gap-2 shrink-0">
+              
+              <div className="flex gap-2">
+                <div className="bg-stone-200 p-2 rounded-lg border-2 border-stone-300 shadow-sm flex items-center gap-2 flex-1">
+                   <Token color={COLORS[activeHuman.color]} icon={Origami} size={8} />
+                   <div>
+                     <div className="font-black text-stone-800 text-sm">{activeHuman.name}</div>
+                     <div className="text-[10px] font-bold text-stone-500 uppercase">Space {activeHuman.position}</div>
+                   </div>
+                </div>
+
+                <div className="bg-stone-200 p-1.5 rounded-lg border-2 border-stone-300 shadow-sm flex items-center gap-3">
+                   <div className="text-center">
+                     <div className="text-[9px] font-bold text-stone-400 uppercase">KPC</div>
+                     <div className="font-black text-sm text-red-600 flex justify-center items-center"><Diamond size={12}/>{activeHuman.kpc}</div>
+                   </div>
+                   <div className="text-center">
+                     <div className="text-[9px] font-bold text-stone-400 uppercase">Sky Pts</div>
+                     <div className="font-black text-sm text-yellow-600 flex justify-center items-center"><Star size={12}/>{activeHuman.skyRewards.reduce((a,b)=>a+b,0)}</div>
+                   </div>
+                </div>
               </div>
 
-              <div className="bg-stone-200 p-3 rounded-lg border-2 border-stone-300 shadow-sm grid grid-cols-2 gap-2 text-center">
-                 <div className="bg-[#fdfbf7] p-2 rounded shadow-inner border border-stone-300">
-                   <div className="text-[10px] font-bold text-stone-400 uppercase">KPC Tokens</div>
-                   <div className="font-black text-xl text-red-600 flex justify-center items-center gap-1"><Diamond size={16}/>{activeHuman.kpc}</div>
-                 </div>
-                 <div className="bg-[#fdfbf7] p-2 rounded shadow-inner border border-stone-300">
-                   <div className="text-[10px] font-bold text-stone-400 uppercase">Sky Reward</div>
-                   <div className="font-black text-xl text-yellow-600 flex justify-center items-center gap-1"><Star size={16}/>{activeHuman.skyRewards.reduce((a,b)=>a+b,0)}</div>
-                 </div>
-              </div>
-
-              {activeHuman.fallenKites.length > 0 && (
-                <div className="bg-stone-200 p-2 rounded-lg border-2 border-stone-300 shadow-sm">
-                  <div className="text-[10px] font-bold text-stone-500 uppercase mb-1">Looted Kites</div>
-                  <div className="flex flex-wrap gap-1 bg-stone-300 p-2 rounded shadow-inner min-h-[40px]">
-                    {activeHuman.fallenKites.map((color, i) => (
-                      <div key={i} className="w-4 h-4 rounded shadow-sm border border-black/20" style={{ backgroundColor: color }}></div>
-                    ))}
+              <div className="flex gap-2">
+                {/* Loot */}
+                <div className="bg-stone-200 p-1.5 rounded-lg border-2 border-stone-300 shadow-sm flex-1 min-w-[100px]">
+                  <div className="text-[9px] font-bold text-stone-500 uppercase mb-0.5">Loot Sets</div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeHuman.fallenKites.length === 0 ? <span className="text-[10px] text-stone-400">None</span> :
+                      activeHuman.fallenKites.map((color, i) => (
+                        <div key={i} className="w-3 h-3 rounded shadow-sm border border-black/20" style={{ backgroundColor: color }}></div>
+                      ))
+                    }
                   </div>
                 </div>
-              )}
+                
+                {/* Available Manja */}
+                <div className="bg-stone-200 p-1.5 rounded-lg border-2 border-stone-300 shadow-sm flex flex-col justify-center items-center shrink-0 w-24">
+                   <span className="text-[9px] font-bold text-stone-600 uppercase mb-0.5">Manja</span>
+                   <div className="flex gap-0.5">
+                     {activeHuman.manja === 0 ? <span className="text-[10px] text-stone-400 font-bold">0</span> :
+                      [...Array(Math.min(activeHuman.manja, 3))].map((_, i) => <Token key={i} color="#f97316" icon={Disc} size={4} />)
+                     }
+                     {activeHuman.manja > 3 && <span className="text-[10px] text-stone-700 font-bold">+{activeHuman.manja - 3}</span>}
+                   </div>
+                </div>
+              </div>
             </div>
 
-            {/* Center/Right: Hand & Discards */}
-            <div className="md:w-3/4 flex flex-col justify-end">
-              
-              <div className="flex justify-between items-end mb-4">
-                 
-                 {/* Discard Pile */}
-                 <div className="relative w-32 h-24">
-                   <div className="text-[10px] font-bold text-stone-400 uppercase absolute -top-4 left-0">Discard Pile</div>
-                   {activeHuman.discard.length === 0 ? (
-                     <div className="w-16 h-24 border-2 border-dashed border-stone-300 rounded-lg flex items-center justify-center text-stone-400 text-xs font-bold bg-stone-100/50">Empty</div>
-                   ) : (
-                     activeHuman.discard.map((c, i) => (
-                        <div key={i} className="absolute bottom-0 left-0" style={{ transform: `translateX(${i * 8}px) rotate(${(i%3 - 1) * 6}deg)` }}>
-                          <Card value={c} style={{ width: '4rem' }} />
-                        </div>
-                     ))
-                   )}
-                   {activeHuman.discardManja > 0 && (
-                      <div className="absolute -right-4 bottom-2 bg-stone-200 p-1 rounded-full border border-stone-300 shadow flex items-center gap-1 font-bold text-xs text-orange-600">
-                        <Disc size={12}/> x{activeHuman.discardManja}
-                      </div>
-                   )}
-                 </div>
-
-                 {/* Available Manja */}
-                 <div className="flex items-center gap-2 bg-stone-200 py-2 px-4 rounded-full border-2 border-stone-300 shadow-sm">
-                    <span className="text-xs font-bold text-stone-600 uppercase">Available Manja</span>
-                    <div className="flex gap-1">
-                      {activeHuman.manja === 0 ? <span className="text-stone-400 font-bold">0</span> :
-                       [...Array(Math.min(activeHuman.manja, 3))].map((_, i) => <Token key={i} color="#f97316" icon={Disc} size={6} />)
-                      }
-                      {activeHuman.manja > 3 && <span className="text-stone-700 font-bold">+{activeHuman.manja - 3}</span>}
-                    </div>
-                 </div>
-
-              </div>
-
-              {/* Action Area: Hand Cards */}
-              <div className="relative">
+            {/* Middle: Hand Cards & Actions */}
+            <div className="flex-1 flex flex-col justify-center relative border-l-2 border-stone-300 pl-4">
                 {phase === 'COMMIT' && !actions[activeHuman.id] ? (
-                  <div className="flex flex-col sm:flex-row items-center gap-4 border-t-2 border-stone-200 pt-4 mt-2">
+                  <div className="flex items-center gap-2 justify-between">
                     
-                    {/* The Cards */}
-                    <div className="flex justify-center gap-[-10px] sm:gap-2 flex-wrap sm:flex-nowrap">
+                    <div className="flex justify-center sm:gap-2 flex-wrap sm:flex-nowrap">
                       {activeHuman.hand.sort((a,b)=>a-b).map((card, i) => (
-                        <div key={card} className="relative group hover:-translate-y-6 transition-transform duration-300 ease-out cursor-pointer z-10 hover:z-20"
-                             style={{ transformOrigin: 'bottom center', transform: `rotate(${(i - (activeHuman.hand.length-1)/2) * 2}deg)` }}>
-                           
-                           <Card value={card} style={{ width: '5rem' }} className="shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)]" />
+                        <div key={card} className="relative group transition-transform duration-200 cursor-pointer z-10 hover:z-20 hover:-translate-y-2">
+                           <Card value={card} style={{ width: '4.5rem' }} className="shadow-[0_4px_10px_rgba(0,0,0,0.3)] group-hover:shadow-[0_10px_20px_rgba(0,0,0,0.4)]" />
                            
                            {/* Action overlay on hover */}
-                           <div className="absolute inset-0 z-30 opacity-0 group-hover:opacity-100 transition-opacity bg-stone-900/80 backdrop-blur-[2px] rounded-lg p-2 flex flex-col items-center justify-center gap-2 pointer-events-none group-hover:pointer-events-auto border-2 border-stone-700/50">
+                           <div className="absolute inset-0 z-30 opacity-0 group-hover:opacity-100 transition-opacity bg-stone-900/80 backdrop-blur-[2px] rounded-lg p-1.5 flex flex-col items-center justify-center gap-1 pointer-events-none group-hover:pointer-events-auto border-2 border-stone-700/50">
                               <button 
                                 onClick={(e) => { e.stopPropagation(); handleCommit(activeHuman.id, 'FLY', card, false); }}
-                                className="w-full bg-sky-600 hover:bg-sky-500 text-xs font-bold py-2 rounded uppercase shadow-inner text-white transition-colors"
+                                className="w-full bg-sky-600 hover:bg-sky-500 text-[10px] font-bold py-1.5 rounded uppercase shadow-inner text-white transition-colors"
                               >FLY</button>
-                              
                               <button 
                                 disabled={activeHuman.manja <= 0}
                                 onClick={(e) => { e.stopPropagation(); handleCommit(activeHuman.id, 'FLY', card, true); }}
-                                className={`w-full text-xs font-bold py-2 rounded uppercase flex items-center justify-center gap-1 shadow-inner text-white transition-colors ${activeHuman.manja > 0 ? 'bg-orange-600 hover:bg-orange-500' : 'bg-stone-600 opacity-50 cursor-not-allowed'}`}
-                              ><Disc size={12}/> CUT</button>
+                                className={`w-full text-[10px] font-bold py-1.5 rounded uppercase flex items-center justify-center gap-1 shadow-inner text-white transition-colors ${activeHuman.manja > 0 ? 'bg-orange-600 hover:bg-orange-500' : 'bg-stone-600 opacity-50 cursor-not-allowed'}`}
+                              ><Disc size={10}/> CUT</button>
                            </div>
                         </div>
                       ))}
                     </div>
 
-                    {/* Reel In Button */}
-                    <div className="sm:ml-auto">
-                      <button 
-                        disabled={activeHuman.hand.length > 3}
-                        onClick={() => handleCommit(activeHuman.id, 'REEL')}
-                        className={`py-3 px-6 rounded-lg font-black uppercase tracking-wide border-2 transition-all flex items-center gap-2 shadow-sm ${
-                          activeHuman.hand.length <= 3 
-                            ? 'bg-stone-200 border-stone-400 text-stone-800 hover:bg-stone-300 hover:-translate-y-1 hover:shadow-md' 
-                            : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'
-                        }`}
-                      >
-                        <RefreshCw size={18} /> Reel In
-                      </button>
-                    </div>
-
+                    <button 
+                      disabled={activeHuman.hand.length > 3}
+                      onClick={() => handleCommit(activeHuman.id, 'REEL')}
+                      className={`h-16 px-4 rounded-lg font-black uppercase text-xs tracking-wide border-2 transition-all flex flex-col items-center justify-center gap-1 shadow-sm shrink-0 ${
+                        activeHuman.hand.length <= 3 
+                          ? 'bg-stone-200 border-stone-400 text-stone-800 hover:bg-stone-300 hover:-translate-y-0.5 hover:shadow-md' 
+                          : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <RefreshCw size={14} /> Reel In
+                    </button>
                   </div>
                 ) : (
-                  <div className="flex justify-center items-center h-32 border-t-2 border-stone-200 pt-4 mt-2 bg-stone-100/50 rounded-xl border border-dashed">
+                  <div className="flex justify-center items-center h-20 bg-stone-100/50 rounded-xl border border-dashed border-stone-300">
                      {phase === 'COMMIT' ? (
-                        <div className="flex items-center gap-3 text-stone-500">
-                          <Check className="text-green-500" size={28} />
-                          <span className="font-bold text-lg">Card Played. Waiting for opponents...</span>
+                        <div className="flex items-center gap-2 text-stone-500">
+                          <Check className="text-green-500" size={20} />
+                          <span className="font-bold text-sm">Action Locked</span>
                         </div>
                      ) : (
-                        <span className="font-bold text-lg text-stone-500">Watching the Sky...</span>
+                        <span className="font-bold text-sm text-stone-500">Watching the Sky...</span>
                      )}
                   </div>
                 )}
-              </div>
-
             </div>
+
+            {/* Right: Discard Pile Container */}
+            <div className="w-24 shrink-0 flex flex-col items-center justify-center border-l-2 border-stone-300 pl-2">
+                <span className="text-[9px] font-bold text-stone-400 uppercase mb-1">Discard Pile</span>
+                <div className="relative w-14 h-20 flex justify-center items-center">
+                  {activeHuman.discard.length === 0 ? (
+                    <div className="w-full h-full border-2 border-dashed border-stone-300 rounded flex items-center justify-center text-stone-400 text-[9px] font-bold bg-stone-100/50">Empty</div>
+                  ) : (
+                    activeHuman.discard.map((c, i) => (
+                       <div key={i} className="absolute top-0" style={{ transform: `translateX(${(i%2)*2}px) rotate(${(i%3 - 1) * 4}deg)` }}>
+                         <Card value={c} style={{ width: '3.5rem' }} className="shadow-sm" />
+                       </div>
+                    ))
+                  )}
+                  {activeHuman.discardManja > 0 && (
+                     <div className="absolute -right-2 -bottom-2 bg-stone-200 p-0.5 rounded-full border border-stone-300 shadow flex items-center gap-0.5 font-bold text-[10px] text-orange-600 z-10">
+                       <Disc size={10}/> x{activeHuman.discardManja}
+                     </div>
+                  )}
+                </div>
+            </div>
+
           </div>
         </div>
       )}
